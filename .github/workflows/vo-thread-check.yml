@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/NuvioMedia/NuvioMobile/cmp-rewrite/$P -o out/before.swift
           DEV="$(xcrun --sdk iphoneos --show-sdk-path)"; SIM="$(xcrun --sdk iphonesimulator --show-sdk-path)"
           echo "== device compile"; xcrun swiftc -swift-version 5 -target arm64-apple-ios16.1 -sdk "$DEV" -typecheck -warnings-as-errors $P check/main.swift && echo DEVICE_COMPILE_OK
-          build() { xcrun swiftc -swift-version 5 -target arm64-apple-ios16.1-simulator -sdk "$SIM" "$1" check/main.swift -o "$2"; }
+          build() { xcrun swiftc -swift-version 5 -target x86_64-apple-ios16.1-simulator -sdk "$SIM" "$1" check/main.swift -o "$2"; }
           build $P out/after & build out/before.swift out/before & wait
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
