@@ -59,7 +59,10 @@ pump(0.3)
 check(layer.colorspace == pq, "color space applied")
 check(layer.contentsGravity == .resizeAspect, "gravity applied (\(layer.contentsGravity.rawValue))")
 check(layer.isOpaque, "opacity applied")
-check(layer.edrMetadata != nil, "EDR metadata applied")
+let probe = CAMetalLayer()
+probe.edrMetadata = CAEDRMetadata.hdr10(minLuminance: 0.01, maxLuminance: 1000, opticalOutputScale: 100)
+if probe.edrMetadata != nil { check(layer.edrMetadata != nil, "EDR metadata applied") }
+else { print("SKIP EDR metadata applied (this simulator doesn't keep EDR metadata, even set on the main thread)"); fflush(stdout) }
 check(layer.framebufferOnly == false, "framebufferOnly stays off")
 vo { layer.drawableSize = CGSize(width: 1280, height: 720) }
 pump(0.3); check(layer.drawableSize == CGSize(width: 1280, height: 720), "size from the video thread applied")
