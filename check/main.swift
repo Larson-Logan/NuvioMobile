@@ -69,6 +69,13 @@ pump(0.3); check(layer.drawableSize == CGSize(width: 1280, height: 720), "size f
 vo { layer.drawableSize = CGSize(width: 640, height: 360) }
 layer.drawableSize = CGSize(width: 1080, height: 1920)
 pump(0.3); check(layer.drawableSize == CGSize(width: 1080, height: 1920), "a rotation is not undone")
+vo { layer.drawableSize = CGSize(width: 800, height: 450); layer.drawableSize = CGSize(width: 960, height: 540) }
+pump(0.3); check(layer.drawableSize == CGSize(width: 960, height: 540), "two sizes in a row end at the second")
+vo { layer.drawableSize = CGSize(width: 640, height: 360); layer.drawableSize = CGSize(width: 960, height: 540) }
+pump(0.3); check(layer.drawableSize == CGSize(width: 960, height: 540), "a new size and back ends at the original")
+vo { layer.drawableSize = CGSize(width: 640, height: 360) }
+layer.drawableSize = CGSize(width: 1080, height: 1920); layer.drawableSize = CGSize(width: 960, height: 540)
+pump(0.3); check(layer.drawableSize == CGSize(width: 960, height: 540), "a rotation there and back is not undone")
 vo { layer.colorspace = pq }; vo { layer.colorspace = nil }
 check(layer.colorspace == nil, "clearing the color space is seen at once")
 pump(0.3); check(layer.colorspace == nil, "color space cleared")

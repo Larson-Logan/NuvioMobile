@@ -16,13 +16,15 @@ jobs:
           xcodebuild -version; mkdir out
           P=iosApp/iosApp/Player/MetalLayer.swift
           curl -fsSL https://raw.githubusercontent.com/NuvioMedia/NuvioMobile/cmp-rewrite/$P -o out/before.swift
+          # The pull request's first commit, without the drawableSize follow-up.
+          curl -fsSL https://raw.githubusercontent.com/Larson-Logan/NuvioMobile/db85c07fa5218bdbce0b9349b0d5c3b4b37c35f9/$P -o out/first.swift
           DEV="$(xcrun --sdk iphoneos --show-sdk-path)"; SIM="$(xcrun --sdk iphonesimulator --show-sdk-path)"
           echo "== device compile"; xcrun swiftc -swift-version 5 -target arm64-apple-ios16.1 -sdk "$DEV" -typecheck -warnings-as-errors $P check/main.swift && echo DEVICE_COMPILE_OK
           build() { xcrun swiftc -swift-version 5 -target x86_64-apple-ios16.1-simulator -sdk "$SIM" "$1" check/main.swift -o "$2"; }
-          build $P out/after & build out/before.swift out/before & wait
+          build $P out/after & build out/before.swift out/before & build out/first.swift out/first & wait
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
-          for v in before after; do for a in 0 1; do
+          for v in before first after; do for a in 0 1; do
             echo "== $v, CA_ASSERT_MAIN_THREAD_TRANSACTIONS=$a"
             if [ $a = 1 ]; then export SIMCTL_CHILD_CA_ASSERT_MAIN_THREAD_TRANSACTIONS=1; else unset SIMCTL_CHILD_CA_ASSERT_MAIN_THREAD_TRANSACTIONS; fi
             xcrun simctl spawn "$ID" "$PWD/out/$v" 2>&1 | tail -25; echo "exit ${PIPESTATUS[0]}"
