@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +24,7 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/Larson-Logan/NuvioMobile/db85c07fa5218bdbce0b9349b0d5c3b4b37c35f9/$P -o out/first.swift
           DEV="$(xcrun --sdk iphoneos --show-sdk-path)"; SIM="$(xcrun --sdk iphonesimulator --show-sdk-path)"
           echo "== device compile"; xcrun swiftc -swift-version 5 -target arm64-apple-ios16.1 -sdk "$DEV" -typecheck -warnings-as-errors $P check/main.swift && echo DEVICE_COMPILE_OK
-          build() { xcrun swiftc -swift-version 5 -target x86_64-apple-ios16.1-simulator -sdk "$SIM" "$1" check/main.swift -o "$2"; }
+          build() { xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-ios16.1-simulator" -sdk "$SIM" "$1" check/main.swift -o "$2"; }
           build $P out/after & build out/before.swift out/before & build out/first.swift out/first & wait
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone' in d['name']][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" >/dev/null
